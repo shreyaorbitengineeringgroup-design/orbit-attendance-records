@@ -1,0 +1,9 @@
+employee_id,name,department,designation,biometric_user_id,joining_date,email,phone
+EMP101,Aarav Sharma,Engineering,Senior Software Engineer,201,2025-01-15,aarav.sharma@example.com,9876543210
+EMP102,Priya Patel,Human Resources,HR Manager,202,2025-02-01,priya.patel@example.com,9876543211
+EMP103,Rohan Verma,Operations,Operations Lead,203,2024-11-10,rohan.verma@example.com,9876543212
+EMP104,Sneha Iyer,Finance,Senior Accountant,204,2025-03-05,sneha.iyer@example.com,9876543213
+EMP105,Vikram Nair,Sales,Account Executive,205,2025-01-20,vikram.nair@example.com,9876543214
+EMP106,Ananya Deshmukh,Engineering,Frontend Developer,206,2025-04-01,ananya.d@example.com,9876543215
+EMP107,Karthik Menon,Operations,Site Coordinator,207,2025-05-12,karthik.m@example.com,9876543216
+EMP108,Meera Joshi,Finance,Financial Analyst,208,2025-06-01,meera.j@example.com,9876543217

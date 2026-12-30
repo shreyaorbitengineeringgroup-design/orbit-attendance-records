@@ -1,0 +1,17 @@
+[Unit]
+Description=ADMS Cloud Push Fan-Out Hub (Odoo + Orbit Attendance)
+After=network.target docker.service
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/opt/orbit-adms-hub
+EnvironmentFile=/opt/orbit-adms-hub/.env
+ExecStart=/usr/bin/python3 /opt/orbit-adms-hub/adms_hub.py
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
