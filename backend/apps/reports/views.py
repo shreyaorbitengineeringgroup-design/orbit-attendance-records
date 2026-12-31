@@ -78,7 +78,14 @@ class DashboardView(APIView):
         target_date = _parse_date(request.query_params.get('date'), today)
 
         total_employees = Employee.objects.filter(is_active=True).count()
+        eligible_employees = Employee.objects.filter(is_active=True, joining_date__lte=target_date).count()
         day_qs = DailyAttendance.objects.filter(date=target_date, employee__is_active=True)
+
+        # Auto-ensure every eligible active employee has a daily row (creates Absent/Leave/Holiday/Weekly Off)
+        if eligible_employees > day_qs.count():
+            from apps.attendance.services import recalculate_date
+            recalculate_date(target_date, force=False)
+            day_qs = DailyAttendance.objects.filter(date=target_date, employee__is_active=True)
 
         status_counts = {
             row['status']: row['c']

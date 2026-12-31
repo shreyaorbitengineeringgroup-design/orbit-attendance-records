@@ -31,8 +31,8 @@ export const LoginPage: React.FC = () => {
     <div className="min-h-screen bg-gradient-to-br from-sky-50 via-white to-sky-100 flex items-center justify-center p-4">
       <div className="w-full max-w-md bg-white rounded-2xl shadow-lg border border-sky-100 p-8">
         <div className="flex flex-col items-center text-center mb-8">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-500 to-sky-700 flex items-center justify-center text-white shadow-md mb-4">
-            <Orbit className="w-8 h-8" />
+          <div className="w-16 h-16 rounded-2xl bg-white border border-slate-200 flex items-center justify-center shadow-sm mb-4 p-2">
+            <img src="/orbit-logo.png" alt="Orbit Engineering" className="w-full h-full object-contain" />
           </div>
           <h1 className="text-2xl font-bold text-slate-900">Orbit Attendance</h1>
           <p className="text-sm text-slate-500 mt-1">Enterprise Employee Attendance Management</p>

@@ -1,4 +1,4 @@
-services:
+services:     #define the containers 
   db:
     image: postgres:16-alpine
     container_name: orbit_db
@@ -9,9 +9,9 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
       TZ: ${TIME_ZONE:-Asia/Kolkata}
     volumes:
-      - orbit_pgdata:/var/lib/postgresql/data
+      - orbit_pgdata:/var/lib/postgresql/data    #will save pmnt data 
       - ./backups:/backups
-    healthcheck:
+    healthcheck:      #check tht pg is ready to execute or'nt
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:?} -d ${POSTGRES_DB:?}"]
       interval: 10s
       timeout: 5s
