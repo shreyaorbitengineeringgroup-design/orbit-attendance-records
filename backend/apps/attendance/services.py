@@ -64,11 +64,11 @@ def evaluate_attendance_status(
     now_ist = timezone.now().astimezone(IST)
     before_declaration = (target_date == now_ist.date()) and (now_ist.time() < policy.finalization_time) and (not is_finalized)
 
-    # First punch of the day is ALWAYS Check-In
+    # First punch of the day is ALWAYS Check-In (compare at minute precision so 10:00:54 counts as 10:00)
     first_punch = sorted_punches[0]
     check_in_dt = first_punch.punch_timestamp
     in_time = check_in_dt.astimezone(IST).time()
-    is_late = in_time > policy.checkin_cutoff
+    is_late = in_time.replace(second=0, microsecond=0) > policy.checkin_cutoff.replace(second=0, microsecond=0)
 
     # Ignore any punch within 1 hour (3600s) of Check-In as Check-Out;
     # otherwise use the very last punch of the day as Check-Out.

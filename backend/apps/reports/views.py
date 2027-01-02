@@ -13,7 +13,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.attendance.models import DailyAttendance
+from apps.attendance.models import AttendancePolicy, DailyAttendance, Holiday
 from apps.devices.models import BiometricDevice, RawPunchLog, UnmappedPunch
 from apps.employees.models import Department, Employee
 from apps.leaves.models import LeaveRecord
@@ -175,8 +175,24 @@ class DashboardView(APIView):
 
         unmapped_pending = UnmappedPunch.objects.filter(status=UnmappedPunch.Status.PENDING).count()
 
+        holiday_obj = Holiday.objects.filter(date=target_date).first()
+        upcoming_holiday = Holiday.objects.filter(date__gt=target_date).order_by('date').first()
+        policy = AttendancePolicy.get_active()
+        is_weekly_off = target_date.weekday() not in (policy.working_days or [0, 1, 2, 3, 4, 5])
+
         return Response({
             'date': str(target_date),
+            'day_info': {
+                'is_holiday': bool(holiday_obj),
+                'holiday_name': holiday_obj.name if holiday_obj else None,
+                'holiday_description': holiday_obj.description if holiday_obj else '',
+                'is_weekly_off': is_weekly_off,
+                'weekday_name': target_date.strftime('%A'),
+                'upcoming_holiday': (
+                    {'name': upcoming_holiday.name, 'date': str(upcoming_holiday.date)}
+                    if upcoming_holiday else None
+                ),
+            },
             'summary': {
                 'total_employees': total_employees,
                 'full_day': full_day,

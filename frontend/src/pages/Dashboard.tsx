@@ -5,15 +5,27 @@ import {
   Calendar,
   CalendarCheck,
   Clock,
+  Coffee,
+  Sparkles,
   Users,
   XCircle,
+  Zap,
 } from 'lucide-react';
 import { api, getErrorMessage } from '../api/client';
 import { ErrorAlert, LoadingSpinner } from '../components/UI';
+import { HolidayArt } from '../components/HolidayArt';
 import type { Department } from '../types';
 
 interface DashboardData {
   date: string;
+  day_info?: {
+    is_holiday: boolean;
+    holiday_name: string | null;
+    holiday_description: string;
+    is_weekly_off: boolean;
+    weekday_name: string;
+    upcoming_holiday?: { name: string; date: string } | null;
+  };
   summary: {
     total_employees: number;
     full_day: number;
@@ -130,8 +142,99 @@ export const DashboardPage: React.FC = () => {
       ) : (
         data && (
           <>
-            {/* 4 Clickable Summary Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {/* Holiday / Weekly Off Exciting Showcase Banner */}
+            {data.day_info?.is_holiday ? (
+              <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-amber-50 via-orange-50/70 to-rose-50/80 border border-amber-200/80 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row items-center gap-6">
+                <div className="w-36 h-36 sm:w-40 sm:h-40 shrink-0 rounded-2xl overflow-hidden border border-amber-200/80 shadow-sm bg-white p-1">
+                  <HolidayArt holidayName={data.day_info.holiday_name || ''} />
+                </div>
+                <div className="flex-1 text-center md:text-left space-y-2.5">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 border border-amber-200 text-amber-700 text-[11px] font-bold uppercase tracking-wider shadow-sm">
+                    <Sparkles className="w-3.5 h-3.5" />
+                    Company Holiday · {data.date}
+                  </div>
+                  <h2
+                    className="text-3xl sm:text-4xl font-bold text-slate-900 italic"
+                    style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
+                  >
+                    {data.day_info.holiday_name} 🎉
+                  </h2>
+                  <p className="text-sm text-slate-600 max-w-xl">
+                    {data.day_info.holiday_description || 'Office is closed today for this holiday. Wishing everyone a joyful and restful day!'}
+                  </p>
+                  <div className="flex flex-wrap justify-center md:justify-start gap-3 pt-2">
+                    <div className="flex items-center gap-2.5 bg-white/90 border border-slate-200/80 rounded-xl px-3.5 py-2 shadow-sm">
+                      <Calendar className="w-4 h-4 text-amber-600" />
+                      <div className="text-left leading-tight">
+                        <div className="text-[10px] text-slate-400 font-medium">Status</div>
+                        <div className="text-xs font-semibold text-slate-800">Office Closed</div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2.5 bg-white/90 border border-slate-200/80 rounded-xl px-3.5 py-2 shadow-sm">
+                      <Zap className="w-4 h-4 text-emerald-600" />
+                      <div className="text-left leading-tight">
+                        <div className="text-[10px] text-slate-400 font-medium">Celebration Mode</div>
+                        <div className="text-xs font-semibold text-slate-800">Enjoy your holiday!</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : data.day_info?.is_weekly_off ? (
+              <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#eef2ff] via-sky-50 to-emerald-50/60 border border-indigo-200/70 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row items-center gap-6">
+                <div className="w-36 h-36 sm:w-40 sm:h-40 shrink-0 rounded-2xl overflow-hidden border border-sky-200/80 shadow-sm bg-white">
+                  <img src="/sunday-off.jpg" alt="Relaxing Sunday" className="w-full h-full object-cover" />
+                </div>
+                <div className="flex-1 text-center md:text-left space-y-2.5">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 border border-indigo-200 text-indigo-700 text-[11px] font-bold uppercase tracking-wider shadow-sm">
+                    <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
+                    Weekly Off · {data.day_info.weekday_name}
+                  </div>
+                  <h2
+                    className="text-3xl sm:text-4xl font-bold text-slate-900 italic"
+                    style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
+                  >
+                    Happy {data.day_info.weekday_name}! ☕
+                  </h2>
+                  <p className="text-sm text-slate-600 max-w-xl">
+                    Today is a scheduled weekly off. Sit back, relax, and recharge for the week ahead!
+                  </p>
+                  <div className="flex flex-wrap justify-center md:justify-start gap-3 pt-2">
+                    <div className="flex items-center gap-2.5 bg-white/90 border border-slate-200/80 rounded-xl px-3.5 py-2 shadow-sm">
+                      <Clock className="w-4 h-4 text-sky-600" />
+                      <div className="text-left leading-tight">
+                        <div className="text-[10px] text-slate-400 font-medium">Next Shift</div>
+                        <div className="text-xs font-semibold text-slate-800">Monday · 10:00 AM</div>
+                      </div>
+                    </div>
+                    {data.day_info.upcoming_holiday && (
+                      <button
+                        type="button"
+                        onClick={() => setDate(data.day_info!.upcoming_holiday!.date)}
+                        className="flex items-center gap-2.5 bg-white/90 border border-amber-200/80 rounded-xl px-3.5 py-2 shadow-sm hover:bg-amber-50 transition cursor-pointer"
+                      >
+                        <Sparkles className="w-4 h-4 text-amber-500" />
+                        <div className="text-left leading-tight">
+                          <div className="text-[10px] text-slate-400 font-medium">Upcoming Holiday</div>
+                          <div className="text-xs font-semibold text-slate-800">
+                            {data.day_info.upcoming_holiday.name} · {data.day_info.upcoming_holiday.date}
+                          </div>
+                        </div>
+                      </button>
+                    )}
+                    <div className="flex items-center gap-2.5 bg-white/90 border border-slate-200/80 rounded-xl px-3.5 py-2 shadow-sm">
+                      <Zap className="w-4 h-4 text-emerald-600" />
+                      <div className="text-left leading-tight">
+                        <div className="text-[10px] text-slate-400 font-medium">Recharge Mode</div>
+                        <div className="text-xs font-semibold text-slate-800">Enjoy your weekend!</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              /* 4 Clickable Summary Cards */
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {/* Total Employees */}
               <button
                 type="button"
@@ -249,6 +352,7 @@ export const DashboardPage: React.FC = () => {
                 </div>
               </button>
             </div>
+            )}
 
             {/* Bottom Breakdown + Weekly Overview */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
@@ -269,35 +373,59 @@ export const DashboardPage: React.FC = () => {
                   </span>
                 </div>
 
-                <div className="w-full h-3.5 rounded-full bg-slate-100 overflow-hidden flex">
-                  {fullPct > 0 && <div style={{ width: `${fullPct}%` }} className="bg-emerald-500" />}
-                  {halfPct > 0 && <div style={{ width: `${halfPct}%` }} className="bg-amber-400" />}
-                  {absPct > 0 && <div style={{ width: `${absPct}%` }} className="bg-rose-500" />}
-                </div>
+                {data.day_info?.is_holiday || data.day_info?.is_weekly_off ? (
+                  <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-5 flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0">
+                      {data.day_info.is_holiday ? (
+                        <Sparkles className="w-6 h-6 text-amber-500" />
+                      ) : (
+                        <Coffee className="w-6 h-6 text-sky-600" />
+                      )}
+                    </div>
+                    <div>
+                      <div className="text-sm font-bold text-slate-800">
+                        {data.day_info.is_holiday
+                          ? `${data.day_info.holiday_name} · Team Is Off Duty`
+                          : `Quiet ${data.day_info.weekday_name} · Team Is Off Duty`}
+                      </div>
+                      <div className="mt-1 inline-flex items-center px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-medium">
+                        Office Closed · 0 Shifts Scheduled
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <div className="w-full h-3.5 rounded-full bg-slate-100 overflow-hidden flex">
+                      {fullPct > 0 && <div style={{ width: `${fullPct}%` }} className="bg-emerald-500" />}
+                      {halfPct > 0 && <div style={{ width: `${halfPct}%` }} className="bg-amber-400" />}
+                      {absPct > 0 && <div style={{ width: `${absPct}%` }} className="bg-rose-500" />}
+                    </div>
 
-                <div className="flex flex-wrap gap-8 text-xs">
-                  <div>
-                    <div className="flex items-center gap-1.5 font-semibold text-slate-800">
-                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-                      Full Day ({fullPct}%)
+                    <div className="flex flex-wrap gap-8 text-xs">
+                      <div>
+                        <div className="flex items-center gap-1.5 font-semibold text-slate-800">
+                          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                          Full Day ({fullPct}%)
+                        </div>
+                        <div className="text-slate-400 mt-0.5 pl-4">{full} Employees</div>
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-1.5 font-semibold text-slate-800">
+                          <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
+                          Half Day ({halfPct}%)
+                        </div>
+                        <div className="text-slate-400 mt-0.5 pl-4">{half} Employees</div>
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-1.5 font-semibold text-slate-800">
+                          <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
+                          Absent ({absPct}%)
+                        </div>
+                        <div className="text-slate-400 mt-0.5 pl-4">{absent} Employees</div>
+                      </div>
                     </div>
-                    <div className="text-slate-400 mt-0.5 pl-4">{full} Employees</div>
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-1.5 font-semibold text-slate-800">
-                      <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
-                      Half Day ({halfPct}%)
-                    </div>
-                    <div className="text-slate-400 mt-0.5 pl-4">{half} Employees</div>
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-1.5 font-semibold text-slate-800">
-                      <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
-                      Absent ({absPct}%)
-                    </div>
-                    <div className="text-slate-400 mt-0.5 pl-4">{absent} Employees</div>
-                  </div>
-                </div>
+                  </>
+                )}
               </div>
 
               {/* Weekly Overview (Clickable Dates) */}
